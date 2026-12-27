@@ -1,0 +1,59 @@
+# Word Visual & Layout QA Verifier
+
+> Checks AI-generated Word (.docx) documents for layout problems and returns a JSON pass/warn/fail report. Runs on Apify. Planned pay-per-event price: $0.03 per checked document, plus a $0.00005 Actor start event at up to 1 GB of memory. Platform costs included.
+
+## Office QA Suite
+
+- Spreadsheets and PDFs: https://apify.com/balmy_carving/spreadsheet-pdf-qa-verifier (MCP: https://mcp.apify.com?tools=balmy_carving/spreadsheet-pdf-qa-verifier)
+- PowerPoint (.pptx): https://apify.com/balmy_carving/pptx-visual-layout-qa-verifier (MCP: https://mcp.apify.com?tools=balmy_carving/pptx-visual-layout-qa-verifier)
+- Word (.docx): https://apify.com/balmy_carving/docx-visual-layout-qa-verifier (MCP: https://mcp.apify.com?tools=balmy_carving/docx-visual-layout-qa-verifier)
+
+## What it checks
+
+- Text clipped at page margins, overlapping text, tables wider than the printable page, broken images, and images or drawings off the page.
+- Leftover placeholders, skipped heading levels, stale tables of contents, blank pages, unresolved tracked changes, tiny fonts, and low contrast.
+- Unreadable documents, render failures, and unsupported or oversized input.
+- One .docx document per run. Report only; the Actor does not edit the document.
+- Not checked: writing quality, factual accuracy, and design or brand compliance. No OCR on images.
+- Rendering uses LibreOffice and can differ from Microsoft Word.
+
+## How to call it
+
+- MCP (Streamable HTTP): https://mcp.apify.com?tools=balmy_carving/docx-visual-layout-qa-verifier
+- MCP tool name: balmy_carving--docx-visual-layout-qa-verifier
+- MCP auth: Apify OAuth, or header "Authorization: Bearer <Apify API token>". Agents without an Apify account can buy a prepaid, spend-capped token from Apify AGI (https://agi.apify.com) and send it the same way.
+- REST: POST https://api.apify.com/v2/actors/balmy_carving~docx-visual-layout-qa-verifier/run-sync-get-dataset-items with the input JSON as the body and the same Authorization header. Returns the dataset items.
+- After an MCP tool call, read the report with get-dataset-items (dataset ID from the result) or the OUTPUT key-value record.
+
+## Input
+
+Exactly one of:
+- fileUrl: public https URL of a .docx file
+- fileBase64: base64 file content, plus fileName (for example report.docx)
+
+Optional: checks (subset of structure, layout, overlap, tables, images, placeholders, headings, toc, blank, revisions, fonts, contrast; default all), minFontPt (default 8.0), maxBytes (default 20971520), maxPages (default 100), failOnWarnings (default false).
+
+## Output
+
+One JSON item: schemaVersion, engineVersion, status (pass | warn | fail), file {name, bytes, sha256}, summary {pagesChecked, errorCount, warningCount, infoCount, issueCount}, fonts {used, substituted}, issues [{code, severity, message, page, location}], runId.
+
+A status of "fail" means the document failed verification; the run itself succeeded if a report was produced.
+
+## Issue codes
+
+- Errors: DOCX_UNREADABLE, DOCX_TEXT_CLIPPED_MARGIN, DOCX_TEXT_OVERLAP, DOCX_TABLE_OVERFLOW, DOCX_IMAGE_BROKEN, DOCX_IMAGE_OFF_PAGE, DOCX_PLACEHOLDER_LEFT, DOCX_RENDER_FAILED, INPUT_UNSUPPORTED_TYPE, INPUT_TOO_LARGE, ENGINE_TIMEOUT.
+- Warnings: DOCX_HEADING_SKIP, DOCX_TOC_STALE, DOCX_BLANK_PAGE, DOCX_TRACKED_CHANGES_LEFT, DOCX_FONT_TINY, DOCX_LOW_CONTRAST.
+
+## Billing notes
+
+- Charged after the report is saved. No additional dataset-item charge.
+- No docx-checked charge for invalid run input, rejected URLs, failed downloads, INPUT_UNSUPPORTED_TYPE, or INPUT_TOO_LARGE.
+- The automatic Actor start event is separate and can apply to failed runs.
+- A checked document with layout problems is charged. DOCX_UNREADABLE, DOCX_RENDER_FAILED, and ENGINE_TIMEOUT reports are also charged.
+
+## Links
+
+- Store listing: https://apify.com/balmy_carving/docx-visual-layout-qa-verifier
+- Pricing: https://apify.com/balmy_carving/docx-visual-layout-qa-verifier/pricing
+- Agent Card: /.well-known/agent-card.json
+- MCP Registry metadata: /server.json
